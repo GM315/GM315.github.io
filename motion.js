@@ -19,15 +19,29 @@
     b.addEventListener('focus', function () { if (!pinned()) show(i); });
     b.addEventListener('click', function () {
       if (!pinned()) return show(i);
-      var r = pin.getBoundingClientRect(), span = r.height - (innerHeight - 70);
-      scrollTo({ top: scrollY + r.top - 70 + span * (i + 0.5) / tabs.length, behavior: 'smooth' });
+      var r = pin.getBoundingClientRect(), span = r.height - (innerHeight - 72);
+      scrollTo({ top: scrollY + r.top - 72 + span * (i + 0.5) / tabs.length, behavior: 'smooth' });
     });
   });
+
+  var slides = $('.hero .slide'), dots = $('.hero .tabs button'), cur = 0, timer = null;
+  function slide(i) {
+    cur = i;
+    slides.forEach(function (x, j) { x.classList.toggle('on', i === j); });
+    dots.forEach(function (x, j) { x.classList.remove('on'); if (i === j) { void x.offsetWidth; x.classList.add('on'); } });
+    clearTimeout(timer);
+    if (!calm) timer = setTimeout(function () { slide((cur + 1) % slides.length); }, 5500);
+  }
+  dots.forEach(function (b, i) { b.addEventListener('click', function () { slide(i); }); });
+  if (dots.length) slide(0);
+  var header = document.querySelector('header');
+  var lift = function () { header.classList.toggle('lift', scrollY > 8); };
+  addEventListener('scroll', lift, { passive: true }); lift();
 
   if (calm) { doc.classList.remove('js'); return; }
 
   // 아래에서 올라오며 나타나기
-  var items = $('.tile, .sec, .lead, .steps > div, .nums > div, .award, .line li, .me, .page > *, footer > *');
+  var items = $('.tile, .index a, .sec, .lead, .steps > div, .nums > div, .award, .line li, .me, .statement, .page > *, footer > *');
   items.forEach(function (el) {
     el.classList.add('rv');
     var same = [].slice.call(el.parentNode.children).indexOf(el);
@@ -75,12 +89,11 @@
     queued = false;
     var y = scrollY, max = doc.scrollHeight - innerHeight;
     bar.style.transform = 'scaleX(' + (max > 0 ? clamp(y / max) : 0) + ')';
-    if (hero) {   // 첫 화면: 배경은 천천히, 제목은 흐려지며 위로
-      var k = clamp(y / hero.offsetHeight);
-      hero.style.setProperty('--shift', (y * 0.35) + 'px');
-      hero.style.setProperty('--zoom', 1 + k * 0.12);
-      hero.querySelector('h1').style.opacity = 1 - k * 1.3;
-      hero.querySelector('h1').style.transform = 'translateY(' + (-y * 0.18) + 'px)';
+    if (hero) {   // 첫 화면: 배경은 천천히, 글은 흐려지며 위로
+      var k = clamp(y / hero.offsetHeight), copy = hero.querySelector('.copy');
+      hero.style.setProperty('--shift', (y * 0.32) + 'px');
+      copy.style.opacity = 1 - k * 1.25;
+      copy.style.marginTop = (-y * 0.14) + 'px';
     }
     if (chars.length) {
       var top = intro.getBoundingClientRect().top;
@@ -89,8 +102,8 @@
       chars.forEach(function (c, i) { c.classList.toggle('lit', i < lit); });
     }
     if (pinned()) {   // 작업분야: 화면을 붙잡고 항목이 차례로 넘어간다
-      var r = pin.getBoundingClientRect(), span = r.height - (innerHeight - 70);
-      var i = Math.min(tabs.length - 1, Math.floor(clamp((70 - r.top) / span) * tabs.length));
+      var r = pin.getBoundingClientRect(), span = r.height - (innerHeight - 72);
+      var i = Math.min(tabs.length - 1, Math.floor(clamp((72 - r.top) / span) * tabs.length));
       if (i !== now) show(i);
     }
   }
